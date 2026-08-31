@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opening Your Ride...</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        h1 {
+            color: #333;
+            margin: 0;
+            font-size: 24px;
+        }
+        p {
+            color: #666;
+            margin: 10px 0 0 0;
+        }
+        .error {
+            color: #d9534f;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Opening Your Ride...</h1>
+        <div class="spinner"></div>
+        <p>Redirecting to your app...</p>
+        <p class="error" id="error-message"></p>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const params = new URLSearchParams(window.location.search);
+        const vehicleId = params.get('vehicleId');
+        const driverId = params.get('driverId');
+        const sig = params.get('sig');
+        const ts = params.get('ts');
+
+        // Detect device OS
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        // Log for debugging
+        console.log('Vehicle ID:', vehicleId);
+        console.log('Driver ID:', driverId);
+        console.log('Signature:', sig);
+        console.log('Timestamp:', ts);
+        console.log('Is Android:', isAndroid);
+        console.log('Is iOS:', isIOS);
+
+        // Build referrer string (for Android Install Referrer)
+        const referrer = `vehicleId=${vehicleId}&driverId=${driverId}&sig=${sig}&ts=${ts}`;
+
+        // Delay redirect by 1 second to show the loading screen
+        setTimeout(() => {
+            if (isAndroid) {
+                // Android: Redirect to Play Store with referrer param
+                const playStoreUrl = `https://play.google.com/store/apps/details?id=com.yourcompany.yourapp&referrer=${encodeURIComponent(referrer)}`;
+                console.log('Redirecting to Play Store:', playStoreUrl);
+                window.location.href = playStoreUrl;
+            } else if (isIOS) {
+                // iOS: Redirect to App Store (replace with your actual App Store link)
+                const appStoreUrl = 'https://apps.apple.com/app/your-app-name/id123456789';
+                console.log('Redirecting to App Store:', appStoreUrl);
+                window.location.href = appStoreUrl;
+            } else {
+                // Desktop or unknown device
+                document.getElementById('error-message').style.display = 'block';
+                document.getElementById('error-message').innerHTML = 'Please open this link on your mobile device (Android or iOS).';
+                console.log('Non-mobile device detected');
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
